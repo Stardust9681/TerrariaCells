@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Linq;
 using Terraria;
+using Terraria.Enums;
+using Terraria.DataStructures;
+using Terraria.ObjectData;
 using Terraria.ID;
 using Terraria.ModLoader;
 using TerrariaCells.Common.Configs;
@@ -9,16 +12,34 @@ namespace TerrariaCells.Common.GlobalTiles
 {
     public class VanillaReworksGlobalTile : GlobalTile
     {
+        public override void SetStaticDefaults()
+        {
+            TileObjectData.newTile.CopyFrom(TileObjectData.GetTileData(TileID.Timers, 0));
+            TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.None, 0, 0);
+            TileObjectData.newTile.LavaDeath = false;
+            TileObjectData.newTile.AnchorInvalidTiles = null;
+            TileObjectData.addTile(TileID.Timers);
+        }
         public override void Load()
         {
             On_Projectile.ExplodeTiles += On_Projectile_ExplodeTiles;
-			
+        	On_WorldGen.Check1x1 += On_WorldGen_Check1x1;
         }
 
         public override void Unload()
 		{
 			On_Projectile.ExplodeTiles -= On_Projectile_ExplodeTiles;
+            On_WorldGen.Check1x1 -= On_WorldGen_Check1x1;
 		}
+
+        private static void On_WorldGen_Check1x1(On_WorldGen.orig_Check1x1 orig, int x, int y, int type)
+        {
+            //Something something bad practice
+            //Look for some reason tile FRAMING can KILL TILES, INDEPENDANTLY of their assigned tile anchors
+            //This has been driving me crazy for the past HOUR
+            if(type == TileID.Timers) return;
+            orig.Invoke(x, y, type);
+        }
 
 		// Prevent explosions from destroying tiles
 		private void On_Projectile_ExplodeTiles(On_Projectile.orig_ExplodeTiles orig, Projectile self, Vector2 compareSpot, int radius, int minI, int maxI, int minJ, int maxJ, bool wallSplode)

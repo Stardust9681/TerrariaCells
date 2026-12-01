@@ -8,6 +8,7 @@ namespace TerrariaCells.Content.Tiles {
         public override void SetStaticDefaults() {
             Main.tileFrameImportant[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
+            TileObjectData.newTile.AnchorBottom = new Terraria.DataStructures.AnchorData(Terraria.Enums.AnchorType.None, 0, 0);
             TileObjectData.newTile.LavaDeath = false;
             TileObjectData.newTile.HookPostPlaceMyPlayer = new(
                 ModContent.GetInstance<TickTimerTileEntity>().Hook_AfterPlacement,
